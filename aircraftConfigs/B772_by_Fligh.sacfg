@@ -9,12 +9,16 @@
         "taxi": 30
     },
     "autoUpdate": true,
-    "replace_dref": [
-        {
-            "old": "sim/cockpit/radios/nav1_freq_hz",
-            "new": "sim/cockpit2/radios/actuators/nav_dme_frequency_hz"
-        }
-    ],
+"replace_dref": [
+    {
+        "old": "sim/cockpit/radios/nav1_freq_hz",
+        "new": "sim/cockpit2/radios/actuators/nav_dme_frequency_hz"
+    },
+    {
+        "old": "T7Avionics/radios/ils1_freq",
+        "new": "sim/cockpit2/radios/actuators/nav1_frequency_hz"
+    }
+],
     "checkHeights": [
         {
             "name": "IMC",

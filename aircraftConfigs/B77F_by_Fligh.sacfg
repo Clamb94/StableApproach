@@ -1,0 +1,338 @@
+{
+    "enabled": true,
+    "acf": {
+        "icao": "B77F",
+        "author": "FlightFactor and StepToSky"
+    },
+    "speed": {
+        "taxi": 30
+    },
+    "autoUpdate": false,
+    "replace_dref": [
+        {
+            "old": "sim/cockpit/radios/nav1_freq_hz",
+            "new": "sim/cockpit2/radios/actuators/nav_dme_frequency_hz"
+        }
+    ],
+    "checkHeights": [
+        {
+            "name": "IMC",
+            "height": 1000,
+            "primaryCondition": "$sim/weather/visibility_reported_m < 5000 or\n((($sim/weather/cloud_base_msl_m[0] - $analysis.touchdown_combined.elevation) < 270)\nand $sim/weather/cloud_coverage[0] >= 4)",
+            "description": "Instrument approach in IMC conditions"
+        },
+        {
+            "name": "VMC",
+            "height": 500,
+            "primaryCondition": "1",
+            "description": "Instrument approach in VMC conditions"
+        },
+        {
+            "name": "VISUAL",
+            "height": 500,
+            "primaryCondition": "0",
+            "description": "Visual approach can only be selected manually\n\nPlugins -> StableApproach -> Check height"
+        }
+    ],
+    "requirementGroups": [
+        {
+            "name": "Stopping distance",
+            "requirements": [
+                {
+                    "name": "Runway overshoot",
+                    "type": 2,
+                    "primaryCondition": "$analysis.rollout.rwy_remaining > 0",
+                    "beginConditionMarker": "#TD_FIRST",
+                    "endConditionMarker": "$clamb/stableapproach/position/groundspeed_kn < 60",
+                    "secondaryCondition": "$analysis.rollout.go_around == 0",
+                    "secondaryConditionMarker": "#TD-3000ms",
+                    "description": "Taxi speed when reaching end of runway\n"
+                }
+            ]
+        },
+        {
+            "name": "Touchdown zone",
+            "requirements": [
+                {
+                    "name": "Early touchdown",
+                    "type": 2,
+                    "primaryCondition": "$analysis.touchdown_combined.threshold_dist.min > -5",
+                    "beginConditionMarker": "#CH",
+                    "endConditionMarker": "#INSTANT",
+                    "description": "Touchdown before runway threshold"
+                },
+                {
+                    "name": "Long landing",
+                    "type": 2,
+                    "primaryCondition": "$analysis.touchdown_combined.threshold_dist.max < ($analysis.rwy.length.tdz * 1.15)",
+                    "beginConditionMarker": "#CH",
+                    "endConditionMarker": "#INSTANT",
+                    "description": "Late touchdown"
+                },
+                {
+                    "name": "Long landing",
+                    "type": 1,
+                    "primaryCondition": "$analysis.touchdown_combined.threshold_dist.max < $analysis.rwy.length.tdz",
+                    "beginConditionMarker": "#CH",
+                    "endConditionMarker": "#INSTANT",
+                    "description": "Touchdown not within touchdown zone"
+                }
+            ]
+        },
+        {
+            "name": "Centerline deviation",
+            "requirements": [
+                {
+                    "name": "Centerline deviation",
+                    "type": 2,
+                    "primaryCondition": "abs($clamb/stableapproach/live/runway/cte) < (($analysis.rwy.width / 2) - 1)",
+                    "beginConditionMarker": "#TD_FIRST",
+                    "endConditionMarker": "$clamb/stableapproach/position/groundspeed_kn < 60 or $clamb/stableapproach/position/altitude_agl_ft > 25",
+                    "tolerance": 1000,
+                    "description": "Stay on centerline until reaching 60kn groundspeed"
+                }
+            ]
+        },
+        {
+            "name": "Single touchdown",
+            "requirements": [
+                {
+                    "name": "Bounced landing",
+                    "type": 1,
+                    "primaryCondition": "$analysis.touchdown_combined.touchdown_count == 1",
+                    "beginConditionMarker": "#CH",
+                    "endConditionMarker": "#INSTANT",
+                    "description": "After touchdown the aircraft should not get airborne again"
+                }
+            ]
+        },
+        {
+            "name": "Touchdown rate (fpm)",
+            "requirements": [
+                {
+                    "name": "Severe hard landing (fpm)",
+                    "type": 2,
+                    "primaryCondition": "$analysis.touchdown_combined.fpm_agl.max > -900",
+                    "beginConditionMarker": "#CH",
+                    "endConditionMarker": "#TAXI",
+                    "description": "Maximum sinkrate during touchdown:\n900 fpm"
+                },
+                {
+                    "name": "Hard landing (fpm)",
+                    "type": 2,
+                    "primaryCondition": "$analysis.touchdown_combined.fpm_agl.max > -600",
+                    "beginConditionMarker": "#CH",
+                    "endConditionMarker": "#TAXI",
+                    "description": "Maximum sinkrate during touchdown:\n600 fpm"
+                }
+            ]
+        },
+        {
+            "name": "Touchdown g-force",
+            "requirements": [
+                {
+                    "name": "Severe hard landing (g)",
+                    "type": 2,
+                    "primaryCondition": "$analysis.touchdown_combined.g_vertical.max < 2.6",
+                    "beginConditionMarker": "#CH",
+                    "endConditionMarker": "#TAXI",
+                    "description": "Max vertical acceleration after touchdown:\n2.6 G"
+                },
+                {
+                    "name": "Hard landing (g)",
+                    "type": 1,
+                    "primaryCondition": "$analysis.touchdown_combined.g_vertical.max < 2.1",
+                    "beginConditionMarker": "#CH",
+                    "endConditionMarker": "#TAXI",
+                    "description": "Max vertical acceleration after touchdown:\n2.1 G"
+                }
+            ]
+        },
+        {
+            "name": "Sinkrate",
+            "requirements": [
+                {
+                    "name": "High sinkrate",
+                    "type": 2,
+                    "primaryCondition": "if ($clamb/stableapproach/live/app/gs/type != 6)\n$sim/flightmodel/position/vh_ind_fpm > -1300;\nelse\n$sim/flightmodel/position/vh_ind_fpm >\nclamp(3,$clamb/stableapproach/live/app/gs/angle ,8) / 3 * -1300",
+                    "beginConditionMarker": "#CH",
+                    "endConditionMarker": "#TD_LAST",
+                    "tolerance": 3000,
+                    "description": "Max sinkrate during approach is normally:\n1000fpm"
+                },
+                {
+                    "name": "High sinkrate",
+                    "type": 1,
+                    "primaryCondition": "if ($clamb/stableapproach/live/app/gs/type != 6)\n$sim/flightmodel/position/vh_ind_fpm > -1100;\nelse\n$sim/flightmodel/position/vh_ind_fpm >\nclamp(3,$clamb/stableapproach/live/app/gs/angle ,8) / 3 * -1100",
+                    "beginConditionMarker": "#CH",
+                    "endConditionMarker": "#TAXI",
+                    "tolerance": 3000,
+                    "description": "Max sinkrate during approach is normally:\n1000fpm"
+                }
+            ]
+        },
+        {
+            "name": "Approach speed (Vref/FMC)",
+            "requirements": [
+                {
+                    "name": "Vref not set",
+                    "type": 2,
+                    "primaryCondition": "$FF777_custom_datarefs/indicators/apprvref >= 120 and $FF777_custom_datarefs/indicators/apprvref <= 180",
+                    "beginConditionMarker": "#CH",
+                    "endConditionMarker": "#TD-3000ms",
+                    "description": "Approach VREF should be set in the FMC (APPROACH REF page)"
+                },
+                {
+                    "name": "Approach speed",
+                    "type": 2,
+                    "primaryCondition": "($FF777_custom_datarefs/indicators/apprvref - 8) <= $sim/cockpit2/gauges/indicators/airspeed_kts_pilot and ($FF777_custom_datarefs/indicators/apprvref + 15) >= $sim/cockpit2/gauges/indicators/airspeed_kts_pilot",
+                    "beginConditionMarker": "#CH",
+                    "endConditionMarker": "$.ft_ARTE < 100",
+                    "tolerance": 3000,
+                    "description": "Keep speed in this range below check height: VREF -0/+15"
+                },
+                {
+                    "name": "Approach speed",
+                    "type": 1,
+                    "primaryCondition": "($FF777_custom_datarefs/indicators/apprvref - 5) <= $sim/cockpit2/gauges/indicators/airspeed_kts_pilot and ($FF777_custom_datarefs/indicators/apprvref + 10) >= $sim/cockpit2/gauges/indicators/airspeed_kts_pilot",
+                    "beginConditionMarker": "#CH",
+                    "endConditionMarker": "$.ft_ARTE < 100",
+                    "tolerance": 3000,
+                    "description": "Keep speed in this range below check height: VREF -0/+15"
+                }
+            ]
+        },
+        {
+            "name": "Glideslope deviation",
+            "requirements": [
+                {
+                    "name": "Glideslope deviation",
+                    "type": 2,
+                    "primaryCondition": "abs($FF777_custom_datarefs/indicators/vdefdots) < 1.3",
+                    "beginConditionMarker": "#CH",
+                    "endConditionMarker": "$.ft_ARTE < 200",
+                    "tolerance": 2000,
+                    "description": "Maximum 1.3 dot glideslope deviation"
+                },
+                {
+                    "name": "Glideslope deviation",
+                    "type": 1,
+                    "primaryCondition": "abs($FF777_custom_datarefs/indicators/vdefdots) < 1",
+                    "beginConditionMarker": "#CH",
+                    "endConditionMarker": "$.ft_ARTE < 200",
+                    "description": "Maximum 1 dot glideslope deviation"
+                }
+            ]
+        },
+        {
+            "name": "Localizer deviation",
+            "requirements": [
+                {
+                    "name": "Localizer deviation",
+                    "type": 2,
+                    "primaryCondition": "abs($FF777_custom_datarefs/indicators/hdefdots) < 1.3",
+                    "beginConditionMarker": "#CH",
+                    "endConditionMarker": "#TD-3000ms",
+                    "tolerance": 2000,
+                    "description": "Maximum 1.3 dot localizer deviation"
+                },
+                {
+                    "name": "Localizer deviation",
+                    "type": 1,
+                    "primaryCondition": "abs($FF777_custom_datarefs/indicators/hdefdots) < 1",
+                    "beginConditionMarker": "#CH",
+                    "endConditionMarker": "#TD-3000ms",
+                    "tolerance": 2000,
+                    "description": "Maximum 1 dot localizer deviation"
+                }
+            ]
+        },
+        {
+            "name": "Gear",
+            "requirements": [
+                {
+                    "name": "Gear not down",
+                    "type": 2,
+                    "primaryCondition": "$sim/cockpit2/controls/gear_handle_down == 1",
+                    "beginConditionMarker": "#CH",
+                    "endConditionMarker": "#TAXI",
+                    "description": "Gear must be down and locked\nbelow check height"
+                }
+            ]
+        },
+        {
+            "name": "Flaps",
+            "requirements": [
+                {
+                    "name": "Flaps not in position",
+                    "type": 2,
+                    "primaryCondition": "$1-sim/ckpt/flapLever/stat >= 4 and $1-sim/ckpt/flapLever/stat <= 6",
+                    "beginConditionMarker": "#CH",
+                    "endConditionMarker": "#TD_LAST",
+                    "description": "Flaps must be in landing position (20, 25 or 30)"
+                }
+            ]
+        },
+        {
+            "name": "Speedbrake",
+            "requirements": [
+                {
+                    "name": "Speedbrake not armed",
+                    "type": 1,
+                    "primaryCondition": "$sim/cockpit2/controls/speedbrake_ratio >= 0.4",
+                    "beginConditionMarker": "#CH",
+                    "endConditionMarker": "#TD-3000ms",
+                    "description": "Speedbrake should be armed"
+                }
+            ]
+        },
+        {
+            "name": "Autoflight",
+            "requirements": [
+                {
+                    "name": "Autopilot still on",
+                    "type": 1,
+                    "primaryCondition": "$sim/cockpit2/autopilot/servos_on == 0",
+                    "beginConditionMarker": "#CH",
+                    "endConditionMarker": "#TD_LAST",
+                    "description": "Autopilot should be disconnected before touchdown"
+                }
+            ]
+        },
+        {
+            "name": "No Tailstrike",
+            "requirements": [
+                {
+                    "name": "Tailstrike",
+                    "type": 2,
+                    "primaryCondition": "$analysis.touchdown_combined.pitch.max < 10.2\nand\n$analysis.rollout.pitch.max < 10.2",
+                    "beginConditionMarker": "#CH",
+                    "endConditionMarker": "#INSTANT",
+                    "description": "Very high pitch attitude!\nTailstrike most likely occured.\nMake sure your speed at touchdown is not (much) below VREF"
+                },
+                {
+                    "name": "Touchdown high pitch attitude",
+                    "type": 1,
+                    "primaryCondition": "$analysis.touchdown_combined.pitch.max < 7.5\nand\n$analysis.rollout.pitch.max < 7.5",
+                    "beginConditionMarker": "#CH",
+                    "endConditionMarker": "#INSTANT",
+                    "description": "Pitch attitude during touchdown and rollout\nshould be below 7.5 degree.\nDanger of tailstrike!\nMake sure your speed at touchdown is not (much) below VREF"
+                }
+            ]
+        },
+        {
+            "name": "Wind limits",
+            "requirements": [
+                {
+                    "name": "Strong tailwind",
+                    "type": 1,
+                    "primaryCondition": "$clamb/stableapproach/live/runway/hwc_kn > -10",
+                    "beginConditionMarker": "$.ft_ARTE < 50",
+                    "endConditionMarker": "#TD_LAST",
+                    "tolerance": 1000,
+                    "description": "Tailwind on runway was above 10kn.\nThe opposite runway might be more suitable."
+                }
+            ]
+        }
+    ]
+}

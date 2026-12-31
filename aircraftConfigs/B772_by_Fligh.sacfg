@@ -1,3 +1,4 @@
+[
 {
     "enabled": true,
     "acf": {
@@ -203,7 +204,7 @@
             "description": {
                 "type": "aircraft",
                 "text": "Set Vref in MCP.\nKeep approach speed between Vref-0 and Vref+15\nApproach speed is normally Vref+5.\nFluctuations in airspeed due to turbulence are acceptable"
-            }
+            }}
             ]
         },
         {
@@ -357,5 +358,5 @@
                 }
             ]
         }
-    ]
-}
+    
+]

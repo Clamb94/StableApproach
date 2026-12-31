@@ -7,17 +7,13 @@
     "speed": {
         "taxi": 30
     },
-    "autoUpdate": true,
-"replace_dref": [
-    {
-        "old": "sim/cockpit/radios/nav1_freq_hz",
-        "new": "sim/cockpit2/radios/actuators/nav_dme_frequency_hz"
-    },
-    {
-        "old": "T7Avionics/radios/ils1_freq",
-        "new": "sim/cockpit2/radios/actuators/nav1_frequency_hz"
-    }
-],
+    "autoUpdate": false,
+    "replace_dref": [
+        {
+            "old": "sim/cockpit/radios/nav1_freq_hz",
+            "new": "sim/cockpit2/radios/actuators/nav_dme_frequency_hz"
+        }
+    ],
     "checkHeights": [
         {
             "name": "IMC",
@@ -84,6 +80,7 @@
             ]
         },
         {
+            "name": "Centerline deviation",
             "requirements": [
                 {
                     "name": "Centerline deviation",
@@ -118,7 +115,7 @@
                     "primaryCondition": "$analysis.touchdown_combined.fpm_agl.max > -900",
                     "beginConditionMarker": "#CH",
                     "endConditionMarker": "#TAXI",
-                    "description": "Maximum sinkrate during touchdown:\n600 fpm"
+                    "description": "Maximum sinkrate during touchdown:\n900 fpm"
                 },
                 {
                     "name": "Hard landing (fpm)",
@@ -139,7 +136,7 @@
                     "primaryCondition": "$analysis.touchdown_combined.g_vertical.max < 2.6",
                     "beginConditionMarker": "#CH",
                     "endConditionMarker": "#TAXI",
-                    "description": "Max vertical acceleration after touchdown:\n2.1 G"
+                    "description": "Max vertical acceleration after touchdown:\n2.6 G"
                 },
                 {
                     "name": "Hard landing (g)",
@@ -180,35 +177,30 @@
                 {
                     "name": "Vref not set",
                     "type": 2,
-                    "primaryCondition": "$1-sim/output/mcp/spd >= 120 and $1-sim/output/mcp/spd <= 180",
+                    "primaryCondition": "$FF777_custom_datarefs/indicators/apprvref >= 120 and $FF777_custom_datarefs/indicators/apprvref <= 180",
                     "beginConditionMarker": "#CH",
                     "endConditionMarker": "#TD-3000ms",
-                    "description": "Approach VREF should be set in the MCP"
+                    "description": "Approach VREF should be set in the FMC (APPROACH REF page)"
                 },
                 {
                     "name": "Approach speed",
                     "type": 2,
-                    "primaryCondition": "($1-sim/output/mcp/spd - 8) <= $sim/cockpit2/gauges/indicators/airspeed_kts_pilot and ($1-sim/output/mcp/spd + 15) >= $sim/cockpit2/gauges/indicators/airspeed_kts_pilot",
+                    "primaryCondition": "($FF777_custom_datarefs/indicators/apprvref - 8) <= $sim/cockpit2/gauges/indicators/airspeed_kts_pilot and ($FF777_custom_datarefs/indicators/apprvref + 15) >= $sim/cockpit2/gauges/indicators/airspeed_kts_pilot",
                     "beginConditionMarker": "#CH",
                     "endConditionMarker": "$.ft_ARTE < 100",
                     "tolerance": 3000,
-                    "description": "Keep speed in this range below check height: VREF -0/+15\nApproach speed is normally VREF+5"
+                    "description": "Keep speed in this range below check height: VREF -0/+15"
                 },
                 {
                     "name": "Approach speed",
                     "type": 1,
-                    "primaryCondition": "($1-sim/output/mcp/spd - 5) <= $sim/cockpit2/gauges/indicators/airspeed_kts_pilot and ($1-sim/output/mcp/spd + 10) >= $sim/cockpit2/gauges/indicators/airspeed_kts_pilot",
+                    "primaryCondition": "($FF777_custom_datarefs/indicators/apprvref - 5) <= $sim/cockpit2/gauges/indicators/airspeed_kts_pilot and ($FF777_custom_datarefs/indicators/apprvref + 10) >= $sim/cockpit2/gauges/indicators/airspeed_kts_pilot",
                     "beginConditionMarker": "#CH",
                     "endConditionMarker": "$.ft_ARTE < 100",
                     "tolerance": 3000,
-                    "description": "Keep speed in this range below check height: VREF -0/+15\nApproach speed is normally VREF+5"
+                    "description": "Keep speed in this range below check height: VREF -0/+15"
                 }
-            ],
-            "description": {
-                "type": "aircraft",
-                "text": "Set Vref in MCP.\nKeep approach speed between Vref-0 and Vref+15\nApproach speed is normally Vref+5.\nFluctuations in airspeed due to turbulence are acceptable"
-            }
-            
+            ]
         },
         {
             "name": "Glideslope deviation",
@@ -216,23 +208,19 @@
                 {
                     "name": "Glideslope deviation",
                     "type": 2,
-                    "primaryCondition": "abs ($sim/cockpit/radios/nav1_vdef_dot) < 1.3",
+                    "primaryCondition": "abs($FF777_custom_datarefs/indicators/vdefdots) < 1.3",
                     "beginConditionMarker": "#CH",
                     "endConditionMarker": "$.ft_ARTE < 200",
-                    "secondaryCondition": "$analysis.app.nav.gs.type == 6 and\n$.not_vis_app",
-                    "secondaryConditionMarker": "#TD-3000ms",
                     "tolerance": 2000,
-                    "description": "Maximum 1 dot glideslope deviation.\nFrom check height until 200ft above runway threshold elevation (ARTE).\nNot required for VISUAL approaches"
+                    "description": "Maximum 1.3 dot glideslope deviation"
                 },
                 {
                     "name": "Glideslope deviation",
                     "type": 1,
-                    "primaryCondition": "abs($sim/cockpit/radios/nav1_vdef_dot) < 1",
+                    "primaryCondition": "abs($FF777_custom_datarefs/indicators/vdefdots) < 1",
                     "beginConditionMarker": "#CH",
                     "endConditionMarker": "$.ft_ARTE < 200",
-                    "secondaryCondition": "$analysis.app.nav.gs.type == 6 and\n$.not_vis_app",
-                    "secondaryConditionMarker": "#TD-3000ms",
-                    "description": "Maximum 1 dot glideslope deviation.\nFrom check height until 200ft above runway threshold elevation (ARTE).\nNot required for VISUAL approaches"
+                    "description": "Maximum 1 dot glideslope deviation"
                 }
             ]
         },
@@ -242,24 +230,20 @@
                 {
                     "name": "Localizer deviation",
                     "type": 2,
-                    "primaryCondition": "abs($sim/cockpit/radios/nav1_hdef_dot) < 1.3",
+                    "primaryCondition": "abs($FF777_custom_datarefs/indicators/hdefdots) < 1.3",
                     "beginConditionMarker": "#CH",
                     "endConditionMarker": "#TD-3000ms",
-                    "secondaryCondition": "$analysis.app.nav.loc.type != 0 and\n$.not_vis_app",
-                    "secondaryConditionMarker": "#TD-3000ms",
                     "tolerance": 2000,
-                    "description": "Maximum 1 dot localizer deviation\nfrom check height till touchdown.\nNot required for VISUAL approaches"
+                    "description": "Maximum 1.3 dot localizer deviation"
                 },
                 {
                     "name": "Localizer deviation",
                     "type": 1,
-                    "primaryCondition": "abs($sim/cockpit/radios/nav1_hdef_dot) < 1",
+                    "primaryCondition": "abs($FF777_custom_datarefs/indicators/hdefdots) < 1",
                     "beginConditionMarker": "#CH",
                     "endConditionMarker": "#TD-3000ms",
-                    "secondaryCondition": "$analysis.app.nav.loc.type != 0 and\n$.not_vis_app",
-                    "secondaryConditionMarker": "#TD-3000ms",
                     "tolerance": 2000,
-                    "description": "Maximum 1 dot localizer deviation\nfrom check height till touchdown.\nNot required for VISUAL approaches"
+                    "description": "Maximum 1 dot localizer deviation"
                 }
             ]
         },
@@ -269,7 +253,7 @@
                 {
                     "name": "Gear not down",
                     "type": 2,
-                    "primaryCondition": "$sim/cockpit2/controls/gear_handle_down == 1\nand\n$sim/cockpit2/annunciators/gear_unsafe == 0\n",
+                    "primaryCondition": "$sim/cockpit2/controls/gear_handle_down == 1",
                     "beginConditionMarker": "#CH",
                     "endConditionMarker": "#TAXI",
                     "description": "Gear must be down and locked\nbelow check height"
@@ -282,10 +266,10 @@
                 {
                     "name": "Flaps not in position",
                     "type": 2,
-                    "primaryCondition": "$sim/cockpit2/controls/flap_handle_deploy_ratio >= 0.95 or ($sim/cockpit2/controls/flap_handle_deploy_ratio >= 0.78 and $sim/cockpit2/controls/flap_handle_deploy_ratio <= 0.9)",
+                    "primaryCondition": "$1-sim/ckpt/flapLever/stat >= 4 and $1-sim/ckpt/flapLever/stat <= 6",
                     "beginConditionMarker": "#CH",
                     "endConditionMarker": "#TD_LAST",
-                    "description": "Flaps must be in landing position (25/30) below check height until taxi speed"
+                    "description": "Flaps must be in landing position (20, 25 or 30)"
                 }
             ]
         },
@@ -294,14 +278,11 @@
             "requirements": [
                 {
                     "name": "Speedbrake not armed",
-                    "type": 2,
-                    "primaryCondition": "$sim/cockpit2/controls/speedbrake_ratio > 0.4",
+                    "type": 1,
+                    "primaryCondition": "$sim/cockpit2/controls/speedbrake_ratio >= 0.4",
                     "beginConditionMarker": "#CH",
                     "endConditionMarker": "#TD-3000ms",
-                    "secondaryCondition": "$analysis.rollout.go_around == 0",
-                    "secondaryConditionMarker": "#TD-3000ms",
-                    "tolerance": 500,
-                    "description": "Speedbrakes must be in the ARMED position\nbelow check height.\nNot required in case of touch-and-go"
+                    "description": "Speedbrake should be armed"
                 }
             ]
         },
@@ -309,20 +290,12 @@
             "name": "Autoflight",
             "requirements": [
                 {
-                    "name": "Autoland",
-                    "type": 0,
-                    "primaryCondition": "$1-sim/ckpt/lampsGlow/mcpCaptAP == 0",
-                    "beginConditionMarker": "#TD-3000ms",
-                    "endConditionMarker": "#TD+3000ms",
-                    "description": "Information only: Autoland"
-                },
-                {
-                    "name": "Autopilot engaged",
-                    "type": 0,
+                    "name": "Autopilot still on",
+                    "type": 1,
                     "primaryCondition": "$sim/cockpit2/autopilot/servos_on == 0",
                     "beginConditionMarker": "#CH",
-                    "endConditionMarker": "#TD-3000ms",
-                    "tolerance": 1000
+                    "endConditionMarker": "#TD_LAST",
+                    "description": "Autopilot should be disconnected before touchdown"
                 }
             ]
         },

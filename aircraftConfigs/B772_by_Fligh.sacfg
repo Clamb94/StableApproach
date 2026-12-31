@@ -2,7 +2,7 @@
     "enabled": true,
     "acf": {
         "icao": "B772",
-        "author": "FlightFactor "
+        "author": "FlightFactor and StepToSky"
     },
     "speed": {
         "taxi": 30
@@ -11,7 +11,7 @@
     "replace_dref": [
         {
             "old": "sim/cockpit/radios/nav1_freq_hz",
-            "new": "T7Avionics/radios/ils1_freq"
+            "new": "sim/cockpit2/radios/actuators/nav_dme_frequency_hz"
         }
     ],
     "checkHeights": [
@@ -171,34 +171,39 @@
             ]
         },
         {
-            "name": "Approach speed",
+            "name": "Approach speed (Vref/FMC)",
             "requirements": [
                 {
                     "name": "Vref not set",
                     "type": 2,
-                    "primaryCondition": "$T7Avionics/fms/vref > 50",
+                    "primaryCondition": "$1-sim/output/mcp/spd >= 120 and $1-sim/output/mcp/spd <= 180",
                     "beginConditionMarker": "#CH",
                     "endConditionMarker": "#TD-3000ms",
-                    "description": "Approach VREF should be set in the CDU"
+                    "description": "Approach VREF should be set in the MCP"
                 },
                 {
                     "name": "Approach speed",
                     "type": 2,
-                    "primaryCondition": "($T7Avionics/fms/vref - 3) <= $sim/cockpit2/gauges/indicators/airspeed_kts_pilot\nand\n($T7Avionics/fms/vref + 20) >= $sim/cockpit2/gauges/indicators/airspeed_kts_pilot",
+                    "primaryCondition": "($1-sim/output/mcp/spd - 8) <= $sim/cockpit2/gauges/indicators/airspeed_kts_pilot and ($1-sim/output/mcp/spd + 15) >= $sim/cockpit2/gauges/indicators/airspeed_kts_pilot",
                     "beginConditionMarker": "#CH",
                     "endConditionMarker": "$.ft_ARTE < 100",
                     "tolerance": 3000,
-                    "description": "Speed during approach must be between:\nVREF\n  and\nVREF + 15"
+                    "description": "Keep speed in this range below check height: VREF -0/+15\nApproach speed is normally VREF+5"
                 },
                 {
                     "name": "Approach speed",
                     "type": 1,
-                    "primaryCondition": "($T7Avionics/fms/vref) <= $sim/cockpit2/gauges/indicators/airspeed_kts_pilot\nand\n($T7Avionics/fms/vref + 15) >= $sim/cockpit2/gauges/indicators/airspeed_kts_pilot",
+                    "primaryCondition": "($1-sim/output/mcp/spd - 5) <= $sim/cockpit2/gauges/indicators/airspeed_kts_pilot and ($1-sim/output/mcp/spd + 10) >= $sim/cockpit2/gauges/indicators/airspeed_kts_pilot",
                     "beginConditionMarker": "#CH",
                     "endConditionMarker": "$.ft_ARTE < 100",
                     "tolerance": 3000,
-                    "description": "Speed during approach must be between:\nVREF\n  and\nVREF + 15"
+                    "description": "Keep speed in this range below check height: VREF -0/+15\nApproach speed is normally VREF+5"
                 }
+            ],
+            "description": {
+                "type": "aircraft",
+                "text": "Set Vref in MCP.\nKeep approach speed between Vref-0 and Vref+15\nApproach speed is normally Vref+5.\nFluctuations in airspeed due to turbulence are acceptable"
+            }
             ]
         },
         {
@@ -302,7 +307,7 @@
                 {
                     "name": "Autoland",
                     "type": 0,
-                    "primaryCondition": "$sim/cockpit2/autopilot/servos_on == 0",
+                    "primaryCondition": "$1-sim/ckpt/lampsGlow/mcpCaptAP == 0",
                     "beginConditionMarker": "#TD-3000ms",
                     "endConditionMarker": "#TD+3000ms",
                     "description": "Information only: Autoland"
